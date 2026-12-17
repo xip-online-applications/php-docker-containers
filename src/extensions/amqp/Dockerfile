@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y librabbitmq-dev \
 # https://pecl.php.net/package/amqp
 # https://github.com/php-amqp/php-amqp
 RUN docker-php-source extract && \
-  git clone --branch latest --depth 1 https://github.com/php-amqp/php-amqp.git /usr/src/php/ext/amqp && \
+  git clone --depth 1 https://github.com/php-amqp/php-amqp.git /usr/src/php/ext/amqp && \
   cd /usr/src/php/ext/amqp && \
   git submodule update --init && \
   docker-php-ext-install amqp
