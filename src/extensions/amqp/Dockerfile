@@ -8,7 +8,12 @@ RUN apt-get update && apt-get install -y librabbitmq-dev \
 # https://pecl.php.net/package/amqp
 # https://github.com/php-amqp/php-amqp
 RUN docker-php-source extract && \
-  git clone --branch latest --depth 1 https://github.com/php-amqp/php-amqp.git /usr/src/php/ext/amqp && \
+  php_series="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" && \
+  if [ "$php_series" = "8.2" ]; then \
+    git clone --depth 1 --branch v2.3.0 https://github.com/php-amqp/php-amqp.git /usr/src/php/ext/amqp; \
+  else \
+    git clone --depth 1 https://github.com/php-amqp/php-amqp.git /usr/src/php/ext/amqp; \
+  fi && \
   cd /usr/src/php/ext/amqp && \
   git submodule update --init && \
   docker-php-ext-install amqp
