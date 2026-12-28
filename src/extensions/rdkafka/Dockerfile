@@ -6,20 +6,25 @@ RUN apt-get update \
   && apt-get install -y build-essential git libsasl2-dev libssl-dev zlib1g-dev \
   && apt-get clean
 
+# https://packagist.org/packages/rdkafka/rdkafka
 # https://github.com/confluentinc/librdkafka/releases
-
-#VERSION
-ARG LIBRDKAFKA_VERSION=v2.16.0
 
 WORKDIR /tmp
 
-RUN git clone --branch ${LIBRDKAFKA_VERSION} --depth 1 https://github.com/confluentinc/librdkafka.git
+RUN git clone --depth 1 https://github.com/confluentinc/librdkafka.git
 
 WORKDIR /tmp/librdkafka
+
+# TODO: Remove the PHP 8.6 exception once the stable version of rdkafka supports PHP 8.6
 RUN ./configure \
   && make -j$(nproc) \
   && make install \
-  && MAKE="make -j$(nproc)" pecl install rdkafka \
+  && php_series=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;') \
+  && if [ "$php_series" = "8.6" ]; then \
+       MAKE="make -j$(nproc)" pie install --no-interaction rdkafka/rdkafka:7.x-dev; \
+     else \
+       MAKE="make -j$(nproc)" pie install --no-interaction rdkafka/rdkafka; \
+     fi \
   && docker-php-ext-enable rdkafka
 
 RUN mkdir -p /tmp/extensions /tmp/conf.d

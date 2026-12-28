@@ -2,15 +2,16 @@ ARG REPO
 ARG PHP_VERSION
 FROM ${REPO}:${PHP_VERSION} AS ext
 
-#VERSION
-# https://pecl.php.net/package/xdebug
+# https://packagist.org/packages/xdebug/xdebug
 # https://xdebug.org/docs/compat
-ARG XDEBUG_VERSION=3.5.3
 
-RUN apt-get update && apt-get install -y git \
-  && apt-get clean
-
-RUN MAKE="make -j$(nproc)" pecl install xdebug-${XDEBUG_VERSION} && \
+# TODO: Remove the PHP 8.6 exception once the stable version of Xdebug supports PHP 8.6
+RUN php_series="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" && \
+  if [ "$php_series" = "8.6" ]; then \
+    MAKE="make -j$(nproc)" pie install --no-interaction xdebug/xdebug:dev-master; \
+  else \
+    MAKE="make -j$(nproc)" pie install --no-interaction xdebug/xdebug; \
+  fi && \
   docker-php-ext-enable xdebug
 
 COPY ext-xdebug.ini /tmp/ext-xdebug.ini

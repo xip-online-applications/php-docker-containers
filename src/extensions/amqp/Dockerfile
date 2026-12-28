@@ -5,7 +5,7 @@ FROM ${REPO}:${PHP_VERSION} AS ext
 RUN apt-get update && apt-get install -y librabbitmq-dev \
   && apt-get clean
 
-# https://pecl.php.net/package/amqp
+# https://packagist.org/packages/php-amqp/php-amqp
 # https://github.com/php-amqp/php-amqp
 RUN docker-php-source extract && \
   php_series="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" && \

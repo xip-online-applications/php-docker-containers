@@ -6,18 +6,9 @@ RUN apt-get update \
   && apt-get install -y libssl-dev \
   && apt-get clean
 
-RUN MAKE="make -j$(nproc)" pecl install -D "enable-mongodb-developer-flags=\"no\" \
-enable-mongodb-coverage=\"no\" \
-with-mongodb-system-libs=\"no\" \
-with-mongodb-client-side-encryption=\"auto\" \
-with-mongodb-snappy=\"auto\" \
-with-mongodb-zlib=\"auto\" \
-with-mongodb-zstd=\"auto\" \
-with-mongodb-sasl=\"auto\" \
-with-mongodb-ssl=\"auto\" \
-enable-mongodb-crypto-system-profile=\"no\" \
-with-mongodb-utf8proc=\"bundled\"" \
-  mongodb \
+# https://packagist.org/packages/mongodb/mongodb-extension
+
+RUN MAKE="make -j$(nproc)" pie install --no-interaction mongodb/mongodb-extension \
   && test -f "$(php-config --extension-dir)/mongodb.so" \
   && docker-php-ext-enable mongodb
 

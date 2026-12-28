@@ -2,11 +2,11 @@ ARG REPO
 ARG PHP_VERSION
 FROM ${REPO}:${PHP_VERSION} AS ext
 
-# https://pecl.php.net/package/apcu
+# https://packagist.org/packages/apcu/apcu
 # https://github.com/krakjoe/apcu
 
 RUN docker-php-source extract && \
-  MAKE="make -j$(nproc)" pecl install --configureoptions 'enable-apcu-debug="no"' apcu && \
+  MAKE="make -j$(nproc)" pie install --no-interaction apcu/apcu && \
   docker-php-ext-enable apcu
 
 RUN mkdir -p /tmp/extensions /tmp/conf.d
