@@ -13,7 +13,7 @@ RUN php_series=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;') && \
   if [ "$php_series" -eq "8.6" ]; then \
     MAKE="make -j$(nproc)" pie install pecl/pcov:dev-develop \
   else \
-    MAKE="make -j$(nproc)" pecl install pcov \
+    MAKE="make -j$(nproc)" pie install pecl/pcov \
   fi
 
 COPY ext-pcov.ini /tmp/ext-pcov.ini
