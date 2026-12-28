@@ -142,6 +142,8 @@ First, you need to prepare your local environment by preparing buildx:
 
 ```shell
 docker buildx inspect php-docker-containers >/dev/null 2>&1 || docker buildx create --name php-docker-containers --driver docker-container --platform linux/amd64,linux/arm64
+docker buildx use php-docker-containers
+docker buildx inspect --bootstrap
 ```
 
 Also authorize to the GitHub registry:
