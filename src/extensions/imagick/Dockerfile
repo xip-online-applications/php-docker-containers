@@ -7,7 +7,7 @@ RUN apt-get update \
 	&& apt-get clean
 
 RUN MAKE="make -j$(nproc)" \
-	pecl install --configureoptions 'with-imagick="autodetect"' imagick \
+	pie install --no-interaction imagick/imagick:dev-master \
 	&& docker-php-ext-enable imagick
 
 RUN mkdir -p /tmp/extensions /tmp/conf.d /tmp/bin /tmp/share/ghostscript /tmp/share/fonts /tmp/lib /tmp/etc/fonts /tmp/etc/fonts/conf.d

@@ -3,10 +3,10 @@ ARG PHP_VERSION
 
 FROM ${REPO}:${PHP_VERSION} AS ext
 
-# https://pecl.php.net/package/opentelemetry
+# https://packagist.org/packages/open-telemetry/ext-opentelemetry
 # https://github.com/open-telemetry/opentelemetry-php-instrumentation
 
-RUN MAKE="make -j$(nproc)" pecl install opentelemetry && \
+RUN MAKE="make -j$(nproc)" pie install --no-interaction open-telemetry/ext-opentelemetry && \
     cp `php-config --extension-dir`/opentelemetry.so /tmp/opentelemetry.so
 
 RUN mkdir -p /opt/extension && mkdir -p /opt/conf.d

@@ -27,8 +27,10 @@ RUN echo $TM_PHP_LIB_DIR >> /etc/ld.so.conf.d/php.conf \
       $TM_PHP_EXTENSION_DIR \
       $TM_PHP_LIB_DIR \
     && apt-get update && apt-get install -y \
-      git zip unzip openssl bash libc6 supervisor jq fontconfig fonts-noto-color-emoji \
+      git zip unzip openssl bash libc6 supervisor jq fontconfig fonts-noto-color-emoji libtool \
     && apt-get clean
+
+RUN curl -fL --output /tmp/pie.phar https://github.com/php/pie/releases/latest/download/pie.phar && mv /tmp/pie.phar /usr/local/bin/pie && chmod +x /usr/local/bin/pie
 
 RUN tee /etc/supervisor/supervisord.conf > /dev/null <<EOT
 [unix_http_server]
