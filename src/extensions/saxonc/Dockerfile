@@ -32,7 +32,15 @@ RUN set -eux; \
 
 WORKDIR /tmp/libsaxon/php/src
 # Build Saxon
+# TODO: Remove the replacements once SaxonC supports PHP 8.6, which removed these three macros
 RUN set -eux; \
+  if [ "$(php -r 'echo PHP_VERSION_ID;')" -ge 80600 ]; then \
+    sed -i -E \
+      -e 's/\bXtOffsetOf\b/offsetof/g' \
+      -e 's/\bWRONG_PARAM_COUNT;/{ zend_wrong_param_count(); RETURN_THROWS(); }/g' \
+      -e 's/\bzval_dtor\(/zval_ptr_dtor_nogc(/g' \
+      ./*.cpp ./*.h; \
+  fi; \
   export "LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/lib"; \
   phpize; \
   autoupdate; \
