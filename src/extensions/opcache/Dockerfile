@@ -1,4 +1,4 @@
-# TODO: This is already built-in since PHP 8.5, so just remove it after PHP 8.4 has been end-of-life
+# TODO: This is already built-in since PHP 8.5, so just remove it after PHP 8.4 has been end-of-life (so after January 2029)
 
 ARG REPO
 ARG PHP_VERSION
