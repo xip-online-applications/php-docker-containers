@@ -61,6 +61,8 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Build
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.token }}"}}'
         run: "make -j4 ${{ inputs.target }} ${{ inputs.args }} ARCH=${{ matrix.arch }}"
 
   # Keeps the "build <name>" job name, which the branch protection checks require.

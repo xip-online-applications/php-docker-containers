@@ -8,7 +8,16 @@ RUN apt-get update \
 
 # https://packagist.org/packages/mongodb/mongodb-extension
 
-RUN MAKE="make -j$(nproc)" pie install --no-interaction mongodb/mongodb-extension \
+# PIE looks up the release of this extension through the GitHub API, which allows only 60 calls per
+# hour without a token. Only the download gets the token; the build runs third-party code without it.
+RUN --mount=type=secret,id=composer_auth,env=COMPOSER_AUTH \
+  pie download --no-interaction mongodb/mongodb-extension
+
+RUN cd ~/.pie/php*/vendor/mongodb/mongodb-extension/mongodb-*/ \
+  && phpize \
+  && ./configure \
+  && make -j"$(nproc)" \
+  && make install \
   && test -f "$(php-config --extension-dir)/mongodb.so" \
   && docker-php-ext-enable mongodb
 
