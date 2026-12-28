@@ -6,7 +6,7 @@ FROM ${REPO}:${PHP_VERSION} AS ext
 # https://github.com/phpredis/phpredis
 
 #VERSION
-ARG PHPREDIS_VERSION=6.3.0
+ARG PHPREDIS_VERSION=6.4.0
 
 RUN apt-get update && apt-get install -y git && apt-get clean
 
