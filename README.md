@@ -36,7 +36,7 @@ COPY --from=ghcr.io/xip-online-applications/php-docker-containers/php-extra-mysq
 COPY --from=ghcr.io/xip-online-applications/php-docker-containers/php-extra-redis:8.6 /opt /opt
 ```
 
-Now if you want to use some development tools like xDebug and use development settings, you can use the `ghcr.io/xip-online-applications/php-docker-containers/php-extra-dev` image:
+Now if you want to use some development tools like Xdebug and use development settings, you can use the `ghcr.io/xip-online-applications/php-docker-containers/php-extra-dev` image:
 
 ```Dockerfile
 COPY --from=ghcr.io/xip-online-applications/php-docker-containers/php-extra-dev:8.6 /opt /opt
@@ -141,7 +141,7 @@ There are also some environment-specific extensions available:
 First, you need to prepare your local environment by preparing buildx:
 
 ```shell
-docker buildx create --name php-docker-containers --use --bootstrap --platform linux/amd64,linux/arm64 --driver docker-container
+docker buildx inspect php-docker-containers >/dev/null 2>&1 || docker buildx create --name php-docker-containers --driver docker-container --platform linux/amd64,linux/arm64
 ```
 
 Also authorize to the GitHub registry:
@@ -168,7 +168,7 @@ make dev-extension-<EXTENSION>
 This will build the extension with `DEV_BUILD_VERSION` defaulted to the lowest we support. You can override this by setting the `DEV_BUILD_VERSION` environment variable:
 
 ```shell
-make dev-extension-<EXTENSION> DEV_BUILD_VERSION=8.3 
+make dev-extension-<EXTENSION> DEV_BUILD_VERSION=8.6
 ```
 
 To make debugging easier, you can add `exit 1` to your RUN line to list the real command response, like this to your Dockerfile to search for paths:
