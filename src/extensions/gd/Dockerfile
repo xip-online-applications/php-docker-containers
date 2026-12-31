@@ -41,10 +41,21 @@ RUN mkdir -p /tmp/lib64 && \
   find /usr/lib \( -name libwebp.so.7 -o -name libwebp.so.6 \) -exec cp {} /tmp/lib64/ \; && \
   ( [ -f /tmp/lib64/libwebp.so.7 ] || \
   [ -f /tmp/lib64/libwebp.so.6 ] ) || { echo "Error: libwebp.so.* is missing"; exit 1; } && \
+  find /usr/lib -name libwebpdemux.so.2 -exec cp {} /tmp/lib64/ \; && \
+  [ -f /tmp/lib64/libwebpdemux.so.2 ] || { echo "Error: libwebpdemux.so.2 is missing"; exit 1; } && \
+  find /usr/lib -name libwebpmux.so.3 -exec cp {} /tmp/lib64/ \; && \
+  [ -f /tmp/lib64/libwebpmux.so.3 ] || { echo "Error: libwebpmux.so.3 is missing"; exit 1; } && \
   find /usr/lib -name libsharpyuv.so.0 -exec cp {} /tmp/lib64/ \; && \
   [ -f /tmp/lib64/libsharpyuv.so.0 ] || { echo "Error: libsharpyuv.so.0 is missing"; exit 1; }
 
-FROM scratch
+# Load the extensions in a clean base image, so a missing shared library fails the build
+FROM ${REPO}:${PHP_VERSION} AS verify
 COPY --from=ext /tmp/extensions/ /opt/php/extensions/
 COPY --from=ext /tmp/conf.d /opt/php/conf.d/
 COPY --from=ext /tmp/lib64 /opt/php/lib64/
+RUN php -r 'foreach (["gd", "gmp"] as $ext) { if (!extension_loaded($ext)) { fwrite(STDERR, "Error: $ext does not load\n"); exit(1); } }'
+
+FROM scratch
+COPY --from=verify /opt/php/extensions/ /opt/php/extensions/
+COPY --from=verify /opt/php/conf.d/ /opt/php/conf.d/
+COPY --from=verify /opt/php/lib64/ /opt/php/lib64/
